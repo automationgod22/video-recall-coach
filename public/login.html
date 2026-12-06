@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="referrer" content="no-referrer">
+    <title>Sign in · Video Recall Coach</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/login.js"></script>
+  </head>
+  <body>
+    <div class="bars" aria-hidden="true"></div>
+    <header class="top">
+      <span class="brand">Video Recall Coach</span>
+    </header>
+    <main>
+      <h1>Sign in</h1>
+      <p class="lead">This copy of the app asks for its access token (VRC_AUTH_TOKEN in the .env file on your computer).</p>
+      <form id="login" class="panel">
+        <div class="field">
+          <label for="token">Access token</label>
+          <input id="token" name="token" type="password" autocomplete="current-password" required>
+        </div>
+        <p id="login-error" class="msg bad" hidden></p>
+        <div class="actions">
+          <button class="btn primary" type="submit">Sign in</button>
+        </div>
+        <p class="hint">You stay signed in on this device for 30 days.</p>
+      </form>
+    </main>
+  </body>
+</html>

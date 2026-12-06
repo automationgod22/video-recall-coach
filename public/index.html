@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="referrer" content="no-referrer">
+    <title>Video Recall Coach</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="bars" aria-hidden="true"></div>
+    <div id="demo-bar" hidden></div>
+    <header class="top">
+      <a class="brand" href="#/today">Video Recall Coach</a>
+      <nav class="tabs" aria-label="Main">
+        <a href="#/today" data-tab="today">Today <kbd>T</kbd></a>
+        <a href="#/capture" data-tab="capture">Capture <kbd>C</kbd></a>
+        <a href="#/library" data-tab="library">Library <kbd>L</kbd></a>
+      </nav>
+      <a class="settings-link" href="#/settings" data-tab="settings" aria-label="Settings, backup and status" title="Settings, backup and status">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M11.6 1.5l.4 2.3c.5.2 1 .5 1.4.8l2.2-.8 1.6 2.8-1.8 1.5c.1.6.1 1.1 0 1.7l1.8 1.5-1.6 2.8-2.2-.8c-.4.3-.9.6-1.4.8l-.4 2.3H8.4L8 14.1c-.5-.2-1-.5-1.4-.8l-2.2.8-1.6-2.8 1.8-1.5a5 5 0 010-1.7L2.8 6.6l1.6-2.8 2.2.8c.4-.3.9-.6 1.4-.8l.4-2.3h3.2zM10 7a3 3 0 100 6 3 3 0 000-6z"/></svg>
+      </a>
+    </header>
+    <main id="view" tabindex="-1">
+      <p class="loading">Loading…</p>
+    </main>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <noscript><p class="loading">Video Recall Coach needs JavaScript.</p></noscript>
+  </body>
+</html>

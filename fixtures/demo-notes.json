@@ -1,0 +1,30 @@
+{
+  "label": "DEMONSTRATION CONTENT. These three notes were written to test Video Recall Coach. They are not a transcript of any real creator's video, and the video ID is a placeholder that does not play on YouTube.",
+  "video_url": "https://www.youtube.com/watch?v=VRCdemo0001",
+  "video_id": "VRCdemo0001",
+  "title": "Demo tutorial (placeholder, not a real video)",
+  "topic": "ComfyUI",
+  "lines": [
+    "03:12 — Save the workflow with the output so I can trace how the image was generated.",
+    "07:40 — When comparing two prompts, keep the seed and other generation settings fixed. Change only the prompt, otherwise I cannot tell what affected the image.",
+    "12:08 — Change one generation setting per comparison so the result is interpretable."
+  ],
+  "sample_answers": {
+    "07:40": {
+      "kind": "correct, written in Hinglish",
+      "answer": "Same seed aur baaki generation settings same rakhunga. Sirf prompt change karunga."
+    },
+    "03:12": {
+      "kind": "partial: misses why the workflow is saved",
+      "answer": "I would save the workflow with the output."
+    },
+    "12:08": {
+      "kind": "wrong, although it contains the tempting keyword 'generation setting'",
+      "answer": "Change every generation setting at once so the difference is easy to see."
+    },
+    "07:40 confident but wrong": {
+      "kind": "wrong: contradicts the fixed-seed rule",
+      "answer": "Change the seed every time, then compare the prompts."
+    }
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "name": "Video Recall Coach - Telegram capture",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Video Recall Coach - Telegram capture\nSend the bot ONE message: YouTube link + timestamp + your note.\nExample: `https://youtu.be/VIDEOID?t=460 keep the seed fixed`\n\n**Setup (see n8n/README.md):**\n1. Credential **Video Recall Coach Bot** (Telegram API) = a NEW bot from @BotFather.\n2. Credential **Video Recall Coach API** (Header Auth): name `Authorization`, value `Bearer <VRC_AUTH_TOKEN>`.\n3. In **Settings**: set `allowed_chat_id` to your chat id. Change `app_url` only if the app runs elsewhere.\n4. Publish the workflow.",
+        "height": 360,
+        "width": 560,
+        "color": 4
+      },
+      "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000101",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-80, -440]
+    },
+    {
+      "parameters": {
+        "updates": ["message"],
+        "additionalFields": {}
+      },
+      "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000102",
+      "name": "Telegram message",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "webhookId": "9b6f1e52-3d4c-4f8a-9c1e-5a7d2b0c4e61",
+      "credentials": {
+        "telegramApi": {
+          "id": "vrcBotCredential",
+          "name": "Video Recall Coach Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000201",
+              "name": "app_url",
+              "value": "http://host.docker.internal:8791",
+              "type": "string"
+            },
+            {
+              "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000202",
+              "name": "allowed_chat_id",
+              "value": "REPLACE_WITH_YOUR_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000203",
+              "name": "update_id",
+              "value": "={{ $json.update_id }}",
+              "type": "number"
+            },
+            {
+              "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000204",
+              "name": "chat_id",
+              "value": "={{ String($json.message.chat.id) }}",
+              "type": "string"
+            },
+            {
+              "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000205",
+              "name": "message_id",
+              "value": "={{ $json.message.message_id }}",
+              "type": "number"
+            },
+            {
+              "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000206",
+              "name": "text",
+              "value": "={{ $json.message.text || $json.message.caption || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000103",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000301",
+              "leftValue": "={{ $json.chat_id }}",
+              "rightValue": "={{ $json.allowed_chat_id }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000104",
+      "name": "Allowed chat?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.app_url }}/api/capture/telegram",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ update_id: $json.update_id, chat_id: $json.chat_id, text: $json.text }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000105",
+      "name": "Save note in app",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, -100],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vrcApiCredential",
+          "name": "Video Recall Coach API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Settings').first().json.chat_id }}",
+        "text": "={{ $json.reply_html }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML",
+          "reply_to_message_id": "={{ $('Settings').first().json.message_id }}"
+        }
+      },
+      "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000106",
+      "name": "Reply in Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [940, -200],
+      "retryOnFail": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "vrcBotCredential",
+          "name": "Video Recall Coach Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Settings').first().json.chat_id }}",
+        "text": "Not saved: Video Recall Coach did not answer. Is the app running on your PC? Send the same message again later. If it was saved after all, the app replies \"Already saved\" and adds nothing.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML",
+          "reply_to_message_id": "={{ $('Settings').first().json.message_id }}"
+        }
+      },
+      "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000107",
+      "name": "Reply: not saved",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [940, 0],
+      "retryOnFail": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "vrcBotCredential",
+          "name": "Video Recall Coach Bot"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "5c0f6d0e-1a2b-4c3d-8e4f-000000000108",
+      "name": "Ignore other chats",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [680, 160]
+    }
+  ],
+  "connections": {
+    "Telegram message": {
+      "main": [[{ "node": "Settings", "type": "main", "index": 0 }]]
+    },
+    "Settings": {
+      "main": [[{ "node": "Allowed chat?", "type": "main", "index": 0 }]]
+    },
+    "Allowed chat?": {
+      "main": [
+        [{ "node": "Save note in app", "type": "main", "index": 0 }],
+        [{ "node": "Ignore other chats", "type": "main", "index": 0 }]
+      ]
+    },
+    "Save note in app": {
+      "main": [
+        [{ "node": "Reply in Telegram", "type": "main", "index": 0 }],
+        [{ "node": "Reply: not saved", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {}
+}

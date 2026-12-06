@@ -1,0 +1,209 @@
+{
+  "name": "Video Recall Coach - Daily reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Video Recall Coach - Daily reminder\nAt 08:00 (Asia/Kolkata) asks the app whether a reminder may go out today. The app answers yes at most once per local day, and only when questions are due, so restarts and repeated triggers never send twice.\n\n**Setup (see n8n/README.md):**\n1. Same two credentials as the capture workflow.\n2. In **Settings**: set `chat_id` to your chat id.\n3. In the app's `.env`: `VRC_NOTIFICATIONS_ENABLED=true` and `VRC_PUBLIC_BASE_URL` = the address your phone opens (never localhost).\n4. Publish the workflow.\n\n**Send reminder** has no retry on purpose: a lost acknowledgement must not become a second message.",
+        "height": 420,
+        "width": 600,
+        "color": 4
+      },
+      "id": "7d2e8f10-4b5c-4d6e-9f70-000000000101",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-80, -500]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "7d2e8f10-4b5c-4d6e-9f70-000000000102",
+      "name": "Every day at 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7d2e8f10-4b5c-4d6e-9f70-000000000201",
+              "name": "app_url",
+              "value": "http://host.docker.internal:8791",
+              "type": "string"
+            },
+            {
+              "id": "7d2e8f10-4b5c-4d6e-9f70-000000000202",
+              "name": "chat_id",
+              "value": "REPLACE_WITH_YOUR_CHAT_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7d2e8f10-4b5c-4d6e-9f70-000000000103",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.app_url }}/api/reminders/claim",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ request_id: String($execution.id) }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "7d2e8f10-4b5c-4d6e-9f70-000000000104",
+      "name": "Claim reminder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 0],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vrcApiCredential",
+          "name": "Video Recall Coach API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7d2e8f10-4b5c-4d6e-9f70-000000000301",
+              "leftValue": "={{ $json.send }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7d2e8f10-4b5c-4d6e-9f70-000000000105",
+      "name": "Send today?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Settings').first().json.chat_id }}",
+        "text": "={{ $json.html }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "7d2e8f10-4b5c-4d6e-9f70-000000000106",
+      "name": "Send reminder",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [880, -100],
+      "retryOnFail": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "vrcBotCredential",
+          "name": "Video Recall Coach Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.app_url }}/api/reminders/confirm",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ claim_id: $('Claim reminder').first().json.claim_id, delivery_ref: ($json.result && $json.result.message_id) ? String($json.result.message_id) : '' }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "7d2e8f10-4b5c-4d6e-9f70-000000000107",
+      "name": "Confirm sent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1100, -100],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vrcApiCredential",
+          "name": "Video Recall Coach API"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "7d2e8f10-4b5c-4d6e-9f70-000000000108",
+      "name": "Nothing to send",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [880, 120]
+    }
+  ],
+  "connections": {
+    "Every day at 08:00": {
+      "main": [[{ "node": "Settings", "type": "main", "index": 0 }]]
+    },
+    "Settings": {
+      "main": [[{ "node": "Claim reminder", "type": "main", "index": 0 }]]
+    },
+    "Claim reminder": {
+      "main": [[{ "node": "Send today?", "type": "main", "index": 0 }]]
+    },
+    "Send today?": {
+      "main": [
+        [{ "node": "Send reminder", "type": "main", "index": 0 }],
+        [{ "node": "Nothing to send", "type": "main", "index": 0 }]
+      ]
+    },
+    "Send reminder": {
+      "main": [[{ "node": "Confirm sent", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {}
+}
